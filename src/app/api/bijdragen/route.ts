@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient }      from "@/lib/supabase/server";
 import { sendDonationNotification, sendDonationConfirmation } from "@/lib/email";
 
 const PRESET_AMOUNTS = ["5", "10", "25"];
+// Zelfde waarden als de statuskeuze in het beheerscherm (BijdragenClient)
+const VALID_STATUSES = ["pending", "paid_cash", "paid_qr", "confirmed", "cancelled"];
 
 export async function POST(req: NextRequest) {
   try {
@@ -83,10 +86,21 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   // Betaalstatus bijwerken (vanuit admin)
   try {
+    // Auth: alleen ingelogde admins
+    const sessionClient = await createClient();
+    const { data: { user } } = await sessionClient.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Niet ingelogd." }, { status: 401 });
+    const { data: adminUser } = await sessionClient.from("admin_users")
+      .select("id").eq("id", user.id).eq("is_active", true).single();
+    if (!adminUser) return NextResponse.json({ error: "Geen toegang." }, { status: 403 });
+
     const body = await req.json();
     const { id, status } = body;
     if (!id || !status) {
       return NextResponse.json({ error: "id en status zijn verplicht." }, { status: 400 });
+    }
+    if (typeof id !== "string" || !VALID_STATUSES.includes(status)) {
+      return NextResponse.json({ error: "Ongeldige id of status." }, { status: 400 });
     }
     const supabase = createAdminClient() as any;
     const { error } = await supabase

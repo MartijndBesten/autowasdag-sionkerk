@@ -6,6 +6,12 @@ Overzicht van alles wat gebouwd en aangepast is.
 
 ## Meest recente wijzigingen (2025–2026)
 
+### Beveiliging beheer-API's (december 2026)
+
+- **`PATCH /api/bijdragen`** vereist nu een ingelogde, actieve beheerder (`admin_users`); voorheen was er geen enkele controle. Status wordt beperkt tot de waarden uit het beheerscherm.
+- **`PUT`/`PATCH`/`POST /api/reserveren/[id]`** controleren nu ook de beheerdersrol (voorheen alleen "ingelogd"). `PUT` weigert onbekende waarden voor pakket, status en betaalstatus.
+- Reacties: 401 zonder sessie, 403 zonder beheerdersrol, vóórdat de service-role-client wordt gebruikt. Publieke routes, UI en databaseschema zijn niet gewijzigd.
+
 ### Vrijwilligersbeheer — spullen en indeling
 
 - **Spullen-opties bewerkbaar gemaakt in admin**: beheerder kan in Instellingen de keuzeopties voor "spullen meenemen" toevoegen, hernoemen en verwijderen — wijzigingen zijn direct zichtbaar in het aanmeldformulier

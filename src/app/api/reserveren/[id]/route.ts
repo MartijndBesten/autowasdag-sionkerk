@@ -3,7 +3,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient }      from "@/lib/supabase/server";
 import { sendReservationConfirmation } from "@/lib/email";
 import { computeSlotsNeeded, generateSlots, SLOT_DURATION } from "@/lib/timeslots";
-import type { PackageType } from "@/lib/supabase/types";
+import type { PackageType, ReservationStatus, PaymentStatus } from "@/lib/supabase/types";
+
+const VALID_PACKAGES: PackageType[] = ["buiten_wassen", "compleet"];
+const VALID_STATUSES: ReservationStatus[] = ["pending", "confirmed", "completed", "cancelled"];
+const VALID_PAYMENT_STATUSES: PaymentStatus[] = ["unpaid", "paid_cash", "paid_qr", "donated_extra"];
 
 function addMins(time: string, minutes: number): string {
   const [h, m] = time.split(":").map(Number);
@@ -35,9 +39,13 @@ export async function PUT(
   try {
     const { id } = await params;
 
+    // Auth: alleen ingelogde admins
     const session = await createClient();
     const { data: { user } } = await session.auth.getUser();
     if (!user) return NextResponse.json({ error: "Niet ingelogd." }, { status: 401 });
+    const { data: adminUser } = await session.from("admin_users")
+      .select("id").eq("id", user.id).eq("is_active", true).single();
+    if (!adminUser) return NextResponse.json({ error: "Geen toegang." }, { status: 403 });
 
     const body = await req.json();
     const {
@@ -51,6 +59,15 @@ export async function PUT(
     }
     if (email && !validEmail(email)) {
       return NextResponse.json({ error: "Ongeldig e-mailadres." }, { status: 400 });
+    }
+    if (package_type && !VALID_PACKAGES.includes(package_type)) {
+      return NextResponse.json({ error: "Ongeldig pakket." }, { status: 400 });
+    }
+    if (status && !VALID_STATUSES.includes(status)) {
+      return NextResponse.json({ error: "Ongeldige status." }, { status: 400 });
+    }
+    if (payment_status && !VALID_PAYMENT_STATUSES.includes(payment_status)) {
+      return NextResponse.json({ error: "Ongeldige betaalstatus." }, { status: 400 });
     }
 
     const supabase = createAdminClient() as any;
@@ -139,10 +156,13 @@ export async function PATCH(
   try {
     const { id } = await params;
 
-    // Auth check
+    // Auth: alleen ingelogde admins
     const session = await createClient();
     const { data: { user } } = await session.auth.getUser();
     if (!user) return NextResponse.json({ error: "Niet ingelogd." }, { status: 401 });
+    const { data: adminUser } = await session.from("admin_users")
+      .select("id").eq("id", user.id).eq("is_active", true).single();
+    if (!adminUser) return NextResponse.json({ error: "Geen toegang." }, { status: 403 });
 
     const body = await req.json();
     const { new_time } = body;
@@ -238,10 +258,13 @@ export async function POST(
   try {
     const { id } = await params;
 
-    // Auth check
+    // Auth: alleen ingelogde admins
     const session = await createClient();
     const { data: { user } } = await session.auth.getUser();
     if (!user) return NextResponse.json({ error: "Niet ingelogd." }, { status: 401 });
+    const { data: adminUser } = await session.from("admin_users")
+      .select("id").eq("id", user.id).eq("is_active", true).single();
+    if (!adminUser) return NextResponse.json({ error: "Geen toegang." }, { status: 403 });
 
     const supabase = createAdminClient() as any;
 
