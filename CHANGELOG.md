@@ -6,6 +6,13 @@ Overzicht van alles wat gebouwd en aangepast is.
 
 ## Meest recente wijzigingen (2025–2026)
 
+### Beveiliging vervolg (9 december 2026)
+
+- **`POST /api/bijdragen` gesloten** (403, zoals `/api/aanmelden` en `/api/bijdrage`): de Autowasdag 2026 is afgelopen. De verwerking (opslag en bevestigingsmails naar het opgegeven adres) is verwijderd; de pagina `/bijdragen` toont een gesloten-melding.
+- **Migratie `supabase/migrations/005_beveiliging_2026-12.sql`**: de drie `anon_insert_*`-policies vervallen en `is_admin()`, `get_slot_occupancy()` en `get_available_slots()` krijgen een vaste `search_path`. `supabase/schema.sql` is bijgewerkt. Uit te voeren in de Supabase SQL Editor.
+- **`supabase/controle-misbruik.sql`**: alleen-lezen controle op eerder misbruik (alleen aantallen, geen persoonsgegevens).
+- `CLAUDE.md` en `AGENTS.md` vervangen door korte technische instructies.
+
 ### Beveiliging beheer-API's (december 2026)
 
 - **`PATCH /api/bijdragen`** vereist nu een ingelogde, actieve beheerder (`admin_users`); voorheen was er geen enkele controle. Status wordt beperkt tot de waarden uit het beheerscherm.
