@@ -163,6 +163,7 @@ create or replace function public.is_admin()
 returns boolean
 language sql
 security definer
+set search_path = public, pg_temp
 stable
 as $$
   select exists (
@@ -211,10 +212,7 @@ drop policy if exists "admin_all_audit_logs" on public.audit_logs;
 
 -- car_reservations
 
-create policy "anon_insert_reservations"
-  on public.car_reservations for insert
-  to anon, authenticated
-  with check (true);
+-- (anon_insert_reservations bewust vervallen, 12-2026: inschrijvingen lopen uitsluitend via de API-routes met de service-role-client)
 
 create policy "admin_select_reservations"
   on public.car_reservations for select
@@ -234,10 +232,7 @@ create policy "admin_delete_reservations"
 
 -- volunteer_signups
 
-create policy "anon_insert_volunteers"
-  on public.volunteer_signups for insert
-  to anon, authenticated
-  with check (true);
+-- (anon_insert_volunteers bewust vervallen, 12-2026: inschrijvingen lopen uitsluitend via de API-routes met de service-role-client)
 
 create policy "admin_select_volunteers"
   on public.volunteer_signups for select
@@ -257,10 +252,7 @@ create policy "admin_delete_volunteers"
 
 -- contribution_signups
 
-create policy "anon_insert_contributions"
-  on public.contribution_signups for insert
-  to anon, authenticated
-  with check (true);
+-- (anon_insert_contributions bewust vervallen, 12-2026: inschrijvingen lopen uitsluitend via de API-routes met de service-role-client)
 
 create policy "admin_select_contributions"
   on public.contribution_signups for select
@@ -321,6 +313,7 @@ create or replace function public.get_slot_occupancy(
 returns int
 language sql
 security definer
+set search_path = public, pg_temp
 stable
 as $$
   select count(*)::int
@@ -334,6 +327,7 @@ create or replace function public.get_available_slots(p_date date)
 returns table (slot_time time, available_bays int)
 language sql
 security definer
+set search_path = public, pg_temp
 stable
 as $$
   with all_slots as (

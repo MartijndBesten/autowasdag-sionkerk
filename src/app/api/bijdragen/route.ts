@@ -1,86 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient }      from "@/lib/supabase/server";
-import { sendDonationNotification, sendDonationConfirmation } from "@/lib/email";
 
-const PRESET_AMOUNTS = ["5", "10", "25"];
 // Zelfde waarden als de statuskeuze in het beheerscherm (BijdragenClient)
 const VALID_STATUSES = ["pending", "paid_cash", "paid_qr", "confirmed", "cancelled"];
 
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const { name, email, phone, amount, custom_amount, notes } = body;
-
-    if (!name || !email) {
-      return NextResponse.json({ error: "Naam en e-mail zijn verplicht." }, { status: 400 });
-    }
-
-    // Bedrag bepalen
-    let resolvedAmount: number;
-    if (amount === "anders") {
-      const parsed = parseFloat(String(custom_amount).replace(",", "."));
-      if (isNaN(parsed) || parsed <= 0) {
-        return NextResponse.json({ error: "Voer een geldig bedrag in." }, { status: 400 });
-      }
-      resolvedAmount = parsed;
-    } else if (PRESET_AMOUNTS.includes(String(amount))) {
-      resolvedAmount = Number(amount);
-    } else {
-      return NextResponse.json({ error: "Kies een geldig bedrag." }, { status: 400 });
-    }
-
-    const amountStr = `€${resolvedAmount.toFixed(2).replace(".", ",")}`;
-    const supabase  = createAdminClient() as any;
-
-    const { data: record, error: dbErr } = await supabase
-      .from("contribution_signups")
-      .insert({
-        full_name:         name,
-        email,
-        phone:             phone || null,
-        contribution_type: "overig",          // "donatie" bestaat niet in DB — gebruik overig
-        description:       amountStr,
-        sponsorship_type:  "losse_bijdrage",  // marker voor losse bijdragen
-        notes:             notes || null,
-        status:            "pending",
-      })
-      .select("id")
-      .single();
-
-    if (dbErr) {
-      console.error("[api/bijdragen] DB fout:", dbErr);
-      throw dbErr;
-    }
-
-    const successResponse = NextResponse.json({ ok: true }, { status: 200 });
-
-    void (async () => {
-      try {
-        await sendDonationNotification({ name, email, phone: phone || null, amount: amountStr, notes: notes || null });
-      } catch (e) { console.error("[bijdragen] admin mail fout:", e); }
-
-      try {
-        await sendDonationConfirmation({ name, email, amount: amountStr });
-      } catch (e) { console.error("[bijdragen] bevestigingsmail fout:", e); }
-
-      try {
-        await supabase.from("email_logs").insert({
-          to_address:     process.env.NOTIFY_EMAIL ?? "",
-          subject:        `Nieuwe bijdrage — ${name} (${amountStr})`,
-          template:       "donation",
-          reference_id:   record?.id,
-          reference_type: "contribution_signup",
-          status:         "sent",
-        });
-      } catch { /* silenced */ }
-    })();
-
-    return successResponse;
-  } catch (err) {
-    console.error("[api/bijdragen]", err);
-    return NextResponse.json({ error: "Er is iets misgegaan. Probeer het opnieuw." }, { status: 500 });
-  }
+export async function POST() {
+  // Losse bijdragen zijn gesloten: de Autowasdag 2026 is afgelopen (zelfde melding als /api/aanmelden en /api/bijdrage).
+  // De oude verwerking (opslaan in contribution_signups en bevestigingsmails naar het opgegeven adres) is bewust verwijderd,
+  // zodat de route niet te misbruiken is voor spam of geautomatiseerde aanvragen. Terugzetten vraagt een nieuwe, beveiligde opzet
+  // (bijvoorbeeld captcha en limiet per adres) en staat in de git-historie.
+  return NextResponse.json(
+    { error: "Bijdragen zijn gesloten. De Autowasdag 2026 is afgelopen. Houd deze website in de gaten voor informatie over een eventuele editie in 2027." },
+    { status: 403 }
+  );
 }
 
 export async function PATCH(req: NextRequest) {

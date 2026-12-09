@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navigation from "@/components/Navigation";
 import ModalRoot from "@/components/ModalRoot";
-import BijdragenForm from "./BijdragenForm";
 
 export const metadata: Metadata = {
   title: "Bijdragen — Autowasdag Sionkerk Houten",
@@ -50,8 +49,12 @@ export default function BijdragenPage() {
         </div>
 
         {/* Formulier */}
-        <div className="bg-white rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.07)] p-8">
-          <BijdragenForm />
+        <div className="bg-white rounded-3xl shadow-[0_4px_24px_rgba(0,0,0,0.07)] p-8 text-center">
+          <h2 className="font-bold text-green-950 text-xl">Bijdragen is gesloten</h2>
+          <p className="mt-3 text-gray-600 text-sm leading-relaxed">
+            De Autowasdag 2026 is afgelopen, daarom kunt u op dit moment geen bijdrage meer aanmelden.
+            Houd deze website in de gaten voor informatie over een eventuele editie in 2027.
+          </p>
         </div>
 
         {/* Wil je ook vrijwilliger worden? */}
