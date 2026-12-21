@@ -9,7 +9,7 @@ export default function AdminLoginForm() {
   const searchParams = useSearchParams();
   const error        = searchParams.get("error");
 
-  const [email, setEmail]       = useState("m.denbesten@live.nl");
+  const [email, setEmail]       = useState("");
   const [password, setPassword] = useState("");
   const [status, setStatus]     = useState<"idle" | "loading" | "error">("idle");
   const [msg, setMsg]           = useState(error === "no_access" ? "Geen toegang tot het admin-paneel." : "");

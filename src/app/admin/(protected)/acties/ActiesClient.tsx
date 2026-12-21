@@ -154,7 +154,7 @@ function TabBasis({ d, e }: { d: Action; e: SetFn }) {
         <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-700"><input type="checkbox" checked={d.reservations_open} onChange={ev => e("reservations_open", ev.target.checked)} /> Reserveringen open</label>
         <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-700"><input type="checkbox" checked={d.volunteers_open} onChange={ev => e("volunteers_open", ev.target.checked)} /> Vrijwilligers open</label>
       </div>
-      <div className="sm:col-span-2"><Field label="Notificatie e-mail"><input type="email" value={d.notify_email ?? ""} onChange={ev => e("notify_email", ev.target.value || null)} placeholder="m.denbesten@live.nl" className={fc} /></Field></div>
+      <div className="sm:col-span-2"><Field label="Notificatie e-mail"><input type="email" value={d.notify_email ?? ""} onChange={ev => e("notify_email", ev.target.value || null)} placeholder="naam@voorbeeld.nl" className={fc} /></Field></div>
       <div className="sm:col-span-2"><Field label="Interne notitie (niet zichtbaar op site)"><textarea rows={2} value={d.internal_notes ?? ""} onChange={ev => e("internal_notes", ev.target.value || null)} className={`${fc} resize-none`} /></Field></div>
     </div>
   );
